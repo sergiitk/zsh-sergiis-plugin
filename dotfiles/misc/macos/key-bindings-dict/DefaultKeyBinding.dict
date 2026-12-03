@@ -1,5 +1,9 @@
 {
-    // Prevent beeps
-    // Ctrl + Cmd + down (in vscode and other electron-based apps)
-    "^@\UF701" = "noop:";
+    /* Prevent beeps in VS Code and Electron apps */
+    "^@\UF701" = "noop:";   /* Ctrl + Cmd + Down */
+    "^~@\UF702" = "noop:";  /* Ctrl + Opt + Cmd + Left */
+    "^~@\UF703" = "noop:";  /* Ctrl + Opt + Cmd + Right */
+    "^~@#\UF702" = "noop:"; /* Ctrl + Opt + Cmd + Left (Numpad flag) */
+    "^~@#\UF703" = "noop:"; /* Ctrl + Opt + Cmd + Right (Numpad flag) */
 }
+
