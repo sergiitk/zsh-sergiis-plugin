@@ -34,6 +34,10 @@ main() {
     if ! tmux has-session -t "${session_name}" 2>/dev/null; then
         # Session does not exist: Create it, name the first window, and attach in Control Mode
         _echo_log "Creating new session '${session_name}' with window '${window_name}'..."
+        if [[ -n "${ITERM_PROFILE:-}" ]]; then
+            exec tmux -2 -CC new -s "${session_name}" -n "${window_name}" \; \
+                set-option -w @iterm_profile "${ITERM_PROFILE}"
+        fi
         exec tmux -2 -CC new -s "${session_name}" -n "${window_name}"
     fi
 
@@ -42,27 +46,35 @@ main() {
     windows=( ${(f)"$(tmux list-windows -t "${session_name}" -F '#{window_name}' 2>/dev/null)"} )
     # shellcheck disable=SC1072,SC1073,SC1009
     if (( ! windows[(I)${window_name}] )); then
-        # Window does not exist: Create it in the background
-        # This causes the running iTerm2 window to instantly pop open a new native tab.
+        # Create detached (-d) so the active window stays unchanged while iTerm2 creates the native
+        # tab for %window-add; then select-window triggers %session-window-changed to focus it.
+        # Keep `-CC` on the final exec so iTerm2 treats this launcher tab as a hidden tmux gateway
+        # (no "Session Ended" notification).
         _echo_log "Creating new window '${window_name}' in session '${session_name}'..."
-        exec tmux -CC new-window -t "${session_name}" -n "${window_name}"
+        if [[ -n "${ITERM_PROFILE:-}" ]]; then
+            tmux new-window -d -t "${session_name}" -n "${window_name}" -c "${PWD}" \
+                -e "TMUX_ITERM_PROFILE=${ITERM_PROFILE}"
+            tmux set-option -w -t "${session_name}:${window_name}" \
+                @iterm_profile "${ITERM_PROFILE}"
+        else
+            tmux new-window -d -t "${session_name}" -n "${window_name}" -c "${PWD}"
+        fi
+        if [[ -n $(tmux list-clients -t "${session_name}" 2>/dev/null) ]]; then
+            sleep 0.2
+            exec tmux -CC select-window -t "${session_name}:${window_name}"
+        fi
     fi
-
-    # Note that window selection doesn't work like that.
-    # Maybe we cand do something with https://iterm2.com/documentation-escape-codes.html?
 
     # 3. Session and window exist:
     # Check if an active iTerm2 client is already attached in Control Mode
     if [[ -n $(tmux list-clients -t "${session_name}" 2>/dev/null) ]]; then
         # Client already attached: Select target window
-        _echo_log "WOULD HAVE switched active tab to '${window_name}' in running session '${session_name}'."
+        _echo_log "Switching active tab to '${window_name}' in running session '${session_name}'."
         exec tmux -CC select-window -t "${session_name}:${window_name}"
-        # sleep 0.5
-        exit 0
     fi
 
     # 4. Session and window exist, but not attached
-    _echo_log "WOULD HAVE switched active tab to '${window_name}'."
+    _echo_log "Selecting window '${window_name}' before attaching."
     tmux select-window -t "${session_name}:${window_name}"
 
     # Attach
