@@ -54,6 +54,11 @@ alias uvpi='noglob uv pip install'
 alias uvpl='uv pip list'
 alias uvpt='uv pip tree'
 
+#################### antigravity #########################
+alias a='agy'
+# Note that this shadows /usr/sbin/ac, "ac – connect time accounting"
+alias ac='agy --continue'
+
 #################### docker #########################
 alias dk='docker'
 
