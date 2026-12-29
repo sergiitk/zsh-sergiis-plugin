@@ -14,6 +14,8 @@ touch ~/Library/KeyBindings/DefaultKeyBinding.dict
 ### Modifiers
 `^` (Control), `$` (Shift), `~` (Option), `@` (Command), `#` (Numeric Keypad) [0.6.1].
 
+AppKit sets the `NSEventModifierFlagNumericPad` bit (`#`) on arrow-key events (`\UF700`–`\UF703`), even on keyboards without a physical numpad. Include both the `#` and non-`#` variants when binding arrow keys so `noop:` matches whether an app or macOS version preserves or strips that flag.
+
 ### Common Unicode key codes
 - Up / Down / Left / Right Arrow: `\UF700`, `\UF701`, `\UF702`, `\UF703` [0.6.1]
 - Home / End: `\UF729`, `\UF72B` [0.6.1]
@@ -28,9 +30,16 @@ Example:
 
 ```plist
 {
-    // Prevent beeps
-    // Ctrl + Cmd + down (in vscode and other electron-based apps)
-    "^@\UF701" = "noop:";
+    /* Prevent beeps in VS Code and Electron apps */
+    "^@\UF701" = "noop:";   /* Ctrl + Cmd + Down */
+    "^@\UF702" = "noop:";   /* Ctrl + Cmd + Left */
+    "^@\UF703" = "noop:";   /* Ctrl + Cmd + Right */
+    "^@#\UF702" = "noop:";  /* Ctrl + Cmd + Left (Numpad flag) */
+    "^@#\UF703" = "noop:";  /* Ctrl + Cmd + Right (Numpad flag) */
+    "^~@\UF702" = "noop:";  /* Ctrl + Opt + Cmd + Left */
+    "^~@\UF703" = "noop:";  /* Ctrl + Opt + Cmd + Right */
+    "^~@#\UF702" = "noop:"; /* Ctrl + Opt + Cmd + Left (Numpad flag) */
+    "^~@#\UF703" = "noop:"; /* Ctrl + Opt + Cmd + Right (Numpad flag) */
 }
 ```
 
